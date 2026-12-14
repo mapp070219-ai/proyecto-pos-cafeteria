@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    container_name: pos_cafeteria_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: cafeteria_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build: ./api
+    container_name: pos_cafeteria_api
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: cafeteria_db
+      DB_USER: admin
+      DB_PASS: password123
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
